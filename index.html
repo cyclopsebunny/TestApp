@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Tracker</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f6fb;
+      color: #1d2330;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      box-sizing: border-box;
+      width: min(100%, 960px);
+      padding: 2.5rem clamp(1rem, 4vw, 3rem);
+    }
+
+    h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      text-align: center;
+    }
+
+    form {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
+      padding: clamp(1rem, 3vw, 2rem);
+      display: grid;
+      gap: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d7dbe7;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #f9f9ff;
+      transition: border-color 0.2s ease;
+      resize: vertical;
+      min-height: 48px;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      background: #fff;
+    }
+
+    button[type="submit"] {
+      padding: 0.85rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #4f46e5;
+      color: #fff;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    button[type="submit"]:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .tasks {
+      margin-top: 2.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .task-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+      padding: clamp(1rem, 3vw, 1.75rem);
+      display: grid;
+      gap: 0.75rem;
+      border-left: 5px solid transparent;
+    }
+
+    .task-card.completed {
+      opacity: 0.85;
+      border-left-color: #22c55e;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .task-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .task-title input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    .task-title span {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    .task-notes {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    .task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .task-actions button {
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 1.1rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .task-actions button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .task-actions .timer {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .task-actions .pause {
+      background: #f97316;
+      color: #fff;
+    }
+
+    .task-actions .reset {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .task-actions .remove {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #64748b;
+      font-size: 1rem;
+      padding: 2rem;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (max-width: 600px) {
+      .task-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .task-title {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Project To-Do Tracker</h1>
+    <form id="task-form">
+      <div class="form-row">
+        <label for="title">Task</label>
+        <input id="title" name="title" type="text" placeholder="Describe your task" required />
+      </div>
+      <div class="form-row">
+        <label for="cost">Material Cost ($)</label>
+        <input id="cost" name="cost" type="number" step="0.01" min="0" placeholder="0.00" />
+      </div>
+      <div class="form-row">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Add details, materials, links..."></textarea>
+      </div>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <section class="tasks" id="task-list"></section>
+  </div>
+
+  <template id="task-template">
+    <article class="task-card" data-id="">
+      <div class="task-header">
+        <div class="task-title">
+          <input type="checkbox" class="task-complete" />
+          <span class="task-name"></span>
+        </div>
+        <div class="task-timer-display"></div>
+      </div>
+      <div class="task-meta"></div>
+      <div class="task-notes"></div>
+      <div class="task-actions">
+        <button class="timer start">Start Timer</button>
+        <button class="timer pause" hidden>Pause</button>
+        <button class="reset">Reset Time</button>
+        <button class="remove">Remove</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    const STORAGE_KEY = "todo-tracker-tasks";
+
+    const form = document.getElementById("task-form");
+    const list = document.getElementById("task-list");
+    const template = document.getElementById("task-template");
+
+    const generateId = () =>
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `task-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+    let tasks = [];
+    const activeTimers = new Map();
+
+    function loadTasks() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(normalizeTask) : [];
+      } catch (error) {
+        console.error("Failed to load tasks", error);
+        return [];
+      }
+    }
+
+    function normalizeTask(task) {
+      return {
+        id: task.id ?? generateId(),
+        title: task.title ?? "Untitled Task",
+        cost: typeof task.cost === "number" ? task.cost : Number(task.cost) || 0,
+        notes: task.notes ?? "",
+        completed: Boolean(task.completed),
+        timeSpent: typeof task.timeSpent === "number" ? task.timeSpent : 0,
+        timerRunning: Boolean(task.timerRunning),
+        timerStart: typeof task.timerStart === "number" ? task.timerStart : null,
+      };
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return [hours, minutes, seconds]
+        .map((value) => String(value).padStart(2, "0"))
+        .join(":");
+    }
+
+    function renderTasks() {
+      list.innerHTML = "";
+      if (tasks.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No tasks yet. Add one above to begin tracking your project.";
+        list.appendChild(empty);
+        return;
+      }
+
+      tasks.forEach((task) => {
+        const node = template.content.firstElementChild.cloneNode(true);
+        node.dataset.id = task.id;
+        const checkbox = node.querySelector(".task-complete");
+        const name = node.querySelector(".task-name");
+        const notes = node.querySelector(".task-notes");
+        const meta = node.querySelector(".task-meta");
+        const timerDisplay = node.querySelector(".task-timer-display");
+        const startBtn = node.querySelector(".start");
+        const pauseBtn = node.querySelector(".pause");
+        const resetBtn = node.querySelector(".reset");
+        const removeBtn = node.querySelector(".remove");
+
+        checkbox.checked = task.completed;
+        name.textContent = task.title;
+        notes.textContent = task.notes || "No notes yet.";
+        node.classList.toggle("completed", task.completed);
+
+        meta.innerHTML = `
+          <span><strong>Materials:</strong> $${task.cost.toFixed(2)}</span>
+          <span><strong>Status:</strong> ${task.completed ? "Completed" : "In progress"}</span>
+        `;
+
+        updateTimerDisplay(task, timerDisplay);
+        toggleTimerButtons(task, startBtn, pauseBtn);
+
+        checkbox.addEventListener("change", () => toggleComplete(task.id, checkbox.checked));
+        startBtn.addEventListener("click", () => startTimer(task.id));
+        pauseBtn.addEventListener("click", () => pauseTimer(task.id));
+        resetBtn.addEventListener("click", () => resetTimer(task.id));
+        removeBtn.addEventListener("click", () => removeTask(task.id));
+
+        list.appendChild(node);
+      });
+    }
+
+    function updateTimerDisplay(task, display) {
+      let elapsed = task.timeSpent;
+      if (task.timerRunning && task.timerStart) {
+        elapsed += Date.now() - task.timerStart;
+      }
+      display.textContent = `⏱ ${formatDuration(elapsed)}`;
+    }
+
+    function toggleTimerButtons(task, startBtn, pauseBtn) {
+      if (task.timerRunning) {
+        startBtn.hidden = true;
+        pauseBtn.hidden = false;
+      } else {
+        startBtn.hidden = false;
+        pauseBtn.hidden = true;
+      }
+    }
+
+    function toggleComplete(id, completed) {
+      tasks = tasks.map((task) =>
+        task.id === id ? { ...task, completed } : task
+      );
+      saveTasks();
+      renderTasks();
+    }
+
+    function removeTask(id) {
+      stopTimer(id);
+      tasks = tasks.filter((task) => task.id !== id);
+      saveTasks();
+      renderTasks();
+    }
+
+    function startTimer(id) {
+      const task = tasks.find((t) => t.id === id);
+      if (!task || task.timerRunning) return;
+      task.timerRunning = true;
+      task.timerStart = Date.now();
+      saveTasks();
+      const interval = setInterval(() => {
+        const item = tasks.find((t) => t.id === id);
+        if (!item || !item.timerRunning) {
+          clearInterval(interval);
+          activeTimers.delete(id);
+          return;
+        }
+        const card = list.querySelector(`[data-id="${id}"]`);
+        if (!card) return;
+        const display = card.querySelector(".task-timer-display");
+        updateTimerDisplay(item, display);
+      }, 1000);
+      activeTimers.set(id, interval);
+      renderTasks();
+    }
+
+    function pauseTimer(id) {
+      const task = tasks.find((t) => t.id === id);
+      if (!task || !task.timerRunning) return;
+      const now = Date.now();
+      task.timeSpent += now - (task.timerStart ?? now);
+      task.timerRunning = false;
+      task.timerStart = null;
+      saveTasks();
+      stopTimer(id);
+      renderTasks();
+    }
+
+    function resetTimer(id) {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return;
+      task.timeSpent = 0;
+      task.timerStart = task.timerRunning ? Date.now() : null;
+      saveTasks();
+      renderTasks();
+    }
+
+    function stopTimer(id) {
+      const interval = activeTimers.get(id);
+      if (interval) {
+        clearInterval(interval);
+        activeTimers.delete(id);
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const title = formData.get("title").trim();
+      if (!title) {
+        alert("Please provide a task name.");
+        return;
+      }
+      const cost = Number(formData.get("cost")) || 0;
+      const notes = formData.get("notes").trim();
+
+      const newTask = {
+        id: generateId(),
+        title,
+        cost,
+        notes,
+        completed: false,
+        timeSpent: 0,
+        timerRunning: false,
+        timerStart: null,
+      };
+
+      tasks = [newTask, ...tasks];
+      saveTasks();
+      form.reset();
+      renderTasks();
+    });
+
+    function reviveTimers() {
+      tasks.forEach((task) => {
+        if (task.timerRunning && task.timerStart) {
+          const now = Date.now();
+          const elapsed = now - task.timerStart;
+          if (elapsed > 0) {
+            task.timeSpent += elapsed;
+            task.timerStart = now;
+          }
+          task.timerRunning = false;
+          startTimer(task.id);
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      tasks = loadTasks();
+      saveTasks();
+      renderTasks();
+      reviveTimers();
+    });
+  </script>
+</body>
+</html>
