@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enterprise Scheduling Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">myQ</span>
+          <span class="divider"></span>
+          <span class="brand-sub">Enterprise Scheduling Portal</span>
+        </div>
+        <div class="facility">
+          <span class="facility-icon">🏭</span>
+          <select aria-label="Select facility">
+            <option>Cheney Brothers - Statesville, NC</option>
+            <option>Evergreen Logistics - Austin, TX</option>
+            <option>Blue River Foods - Omaha, NE</option>
+          </select>
+        </div>
+        <div class="user">
+          <span>Randy Tyner</span>
+          <div class="avatar">RT</div>
+        </div>
+      </header>
+
+      <main>
+        <section class="wizard">
+          <div class="stepper">
+            <button class="step active" data-step="shipment">Shipment</button>
+            <button class="step" data-step="schedule">Schedule</button>
+            <button class="step" data-step="driver">Driver</button>
+            <button class="step" data-step="trailer">Trailer</button>
+          </div>
+        </section>
+
+        <section class="content">
+          <div class="panel" data-panel="shipment">
+            <div class="panel-header">
+              <h2>Shipment Details</h2>
+              <button class="ghost">+ Add Shipment</button>
+            </div>
+            <form class="grid" autocomplete="off">
+              <div class="field">
+                <label>Shipment ID</label>
+                <input type="text" placeholder="e.g. 395784029586" />
+              </div>
+              <div class="field">
+                <label>Shipment Type</label>
+                <select>
+                  <option>Inbound</option>
+                  <option>Outbound</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Vendor</label>
+                <input type="text" placeholder="Tillamook" />
+              </div>
+              <div class="field">
+                <label>Pallets</label>
+                <input type="number" placeholder="0" min="0" />
+              </div>
+              <div class="field">
+                <label>Cases</label>
+                <input type="number" placeholder="0" min="0" />
+              </div>
+              <div class="field">
+                <label>Stop #</label>
+                <input type="number" placeholder="1" min="1" />
+              </div>
+              <div class="field full">
+                <label>Special Instructions</label>
+                <textarea placeholder="Add handling notes, dock preferences, or access information."></textarea>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel" data-panel="schedule" hidden>
+            <div class="panel-header">
+              <h2>Schedule Delivery</h2>
+              <button class="ghost">Change Date</button>
+            </div>
+            <div class="grid two">
+              <div class="field">
+                <label>Requested Date</label>
+                <input type="date" />
+              </div>
+              <div class="field">
+                <label>Requested Time</label>
+                <input type="time" />
+              </div>
+              <div class="field">
+                <label>Appointment Duration</label>
+                <select>
+                  <option>30 minutes</option>
+                  <option selected>1 hour</option>
+                  <option>2 hours</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Dock Door</label>
+                <select>
+                  <option>Door 1</option>
+                  <option>Door 2</option>
+                  <option>Door 3</option>
+                </select>
+              </div>
+            </div>
+            <div class="slots">
+              <h3>Available Times</h3>
+              <div class="slot-grid">
+                <button type="button" class="slot">8:00 AM</button>
+                <button type="button" class="slot">9:30 AM</button>
+                <button type="button" class="slot">10:15 AM</button>
+                <button type="button" class="slot">1:00 PM</button>
+                <button type="button" class="slot">2:45 PM</button>
+                <button type="button" class="slot">4:00 PM</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" data-panel="driver" hidden>
+            <div class="panel-header">
+              <h2>Driver Information</h2>
+              <span class="note">Used for quick check-in via DockPass.</span>
+            </div>
+            <form class="grid two" autocomplete="off">
+              <div class="field">
+                <label>Phone Number</label>
+                <input type="tel" placeholder="(555) 212-5555" />
+              </div>
+              <div class="field">
+                <label>Driver ID</label>
+                <input type="text" placeholder="DL-45321" />
+              </div>
+              <div class="field">
+                <label>First Name</label>
+                <input type="text" placeholder="John" />
+              </div>
+              <div class="field">
+                <label>Last Name</label>
+                <input type="text" placeholder="Smith" />
+              </div>
+              <div class="field full">
+                <label>Notes for Guard Shack</label>
+                <textarea placeholder="Parking instructions, PPE requirements, or arrival notes."></textarea>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel" data-panel="trailer" hidden>
+            <div class="panel-header">
+              <h2>Carrier & Trailer</h2>
+              <span class="note">Assign the carrier and the equipment arriving at the dock.</span>
+            </div>
+            <form class="grid two" autocomplete="off">
+              <div class="field">
+                <label>Carrier</label>
+                <select>
+                  <option>JB Hunt</option>
+                  <option>Midland Transit</option>
+                  <option>Swift Logistics</option>
+                  <option>Custom Carrier</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Trailer Number</label>
+                <input type="text" placeholder="T-12345" />
+              </div>
+              <div class="field">
+                <label>Trailer Type</label>
+                <select>
+                  <option>Reefer</option>
+                  <option>Dry Van</option>
+                  <option>Flatbed</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Seal Number</label>
+                <input type="text" placeholder="SL-9821" />
+              </div>
+              <div class="field">
+                <label>Temperature Setpoint</label>
+                <input type="text" placeholder="34°F" />
+              </div>
+              <div class="field">
+                <label>Equipment Status</label>
+                <select>
+                  <option>Arriving</option>
+                  <option>On Site</option>
+                  <option>Checked In</option>
+                </select>
+              </div>
+            </form>
+          </div>
+
+          <aside class="summary">
+            <h3>Shipment Summary</h3>
+            <div class="summary-card">
+              <div class="summary-row">
+                <span>Confirmation #</span>
+                <strong>CBI-260109-001</strong>
+              </div>
+              <div class="summary-row">
+                <span>Shipment ID</span>
+                <strong id="summary-shipment">--</strong>
+              </div>
+              <div class="summary-row">
+                <span>Vendor</span>
+                <strong id="summary-vendor">--</strong>
+              </div>
+              <div class="summary-row">
+                <span>Appointment</span>
+                <strong id="summary-time">Select a time</strong>
+              </div>
+              <div class="tag-list">
+                <span class="tag">53'</span>
+                <span class="tag">Reefer</span>
+                <span class="tag">Liftgate</span>
+              </div>
+            </div>
+            <div class="summary-card">
+              <h4>Driver & Carrier</h4>
+              <div class="summary-row">
+                <span>Driver</span>
+                <strong id="summary-driver">--</strong>
+              </div>
+              <div class="summary-row">
+                <span>Carrier</span>
+                <strong id="summary-carrier">--</strong>
+              </div>
+              <div class="summary-row">
+                <span>Trailer</span>
+                <strong id="summary-trailer">--</strong>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer-links">
+          <a href="#">Contact</a>
+          <a href="#">Customer Support</a>
+          <a href="#">Products</a>
+        </div>
+        <div class="footer-actions">
+          <button class="ghost">Cancel</button>
+          <button class="primary">Next</button>
+        </div>
+      </footer>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
